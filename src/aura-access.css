@@ -1,0 +1,111 @@
+/**
+ * AuraAccess v2.0 - CSS Utilities
+ * Developed by ArcadigHub
+ */
+
+:root {
+    --acc-font-scale: 1;
+    --acc-line-height: normal;
+    --acc-letter-spacing: normal;
+}
+
+/* Base scaling applied to the viewport wrapper */
+#app-viewport {
+    font-size: calc(1rem * var(--acc-font-scale));
+    line-height: var(--acc-line-height) !important;
+    letter-spacing: var(--acc-letter-spacing) !important;
+    transition: font-size 0.2s ease-out;
+}
+
+/* 1. Universal Big Cursor */
+.acc-big-cursor { 
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 512 512'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='20' d='M114.7 32l-.7 362.4 96.5-94.8 71 180.4 69.4-27.1-71-180.4 135.2-1.7L114.7 32z'/%3E%3C/svg%3E"), auto !important; 
+}
+.acc-big-cursor * { cursor: inherit !important; }
+
+/* 2. Stop Animations */
+.acc-stop-animations *, 
+.acc-stop-animations *:before, 
+.acc-stop-animations *:after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 0 !important;
+    transition-duration: 0.001ms !important;
+}
+
+/* 3. Dyslexia Font Integration */
+@font-face {
+    font-family: 'OpenDyslexic';
+    src: url('https://antijingoist.github.io/opendyslexic/fonts/OpenDyslexic-Regular.otf') format('opentype');
+}
+.acc-dyslexia-font, .acc-dyslexia-font * {
+    font-family: 'OpenDyslexic', sans-serif !important;
+}
+
+/* 4. Highlight Headings */
+.acc-highlight-headings h1, 
+.acc-highlight-headings h2, 
+.acc-highlight-headings h3,
+.acc-highlight-headings h4,
+.acc-highlight-headings h5 {
+    border-left: 8px solid #4f46e5 !important;
+    padding-left: 12px !important;
+    background: rgba(79, 70, 229, 0.05) !important;
+}
+
+/* 5. Reading Guide Line */
+.acc-reading-line {
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #ef4444;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+    z-index: 10000;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+}
+
+/* 6. Grayscale & Invert (Handled outside viewport for fixed stability) */
+.acc-grayscale { filter: grayscale(1) !important; }
+.acc-invert { filter: invert(1) !important; }
+
+/* 7. High Contrast Mode */
+.acc-high-contrast { background-color: #000 !important; color: #fff !important; }
+.acc-high-contrast *:not(input):not(select):not(button):not([class*="material-icons"]) {
+    background-color: #000 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+}
+
+.acc-high-contrast a, 
+.acc-high-contrast button:not(.acc-ignore) {
+     background-color: #ffff00 !important;
+     color: #000 !important;
+     font-weight: 800 !important;
+     border: 4px solid #000 !important;
+}
+
+/* 8. Readable Typography & General Styles */
+.acc-underline-links a { text-decoration: underline !important; }
+
+.acc-readable-font {
+    font-family: 'Arial', 'Helvetica', sans-serif !important;
+    line-height: 1.8 !important;
+}
+
+/* 9. Skip to Content */
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translateY(-100%);
+    background: #ce1126;
+    color: white;
+    padding: 12px 24px;
+    z-index: 9999;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 0 0 16px 0;
+}
+.skip-link:focus { transform: translateY(0); }

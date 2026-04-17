@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraAccess v2.0 Premium - ArcadigHub</title>
+    
+    <!-- Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Icons+Round&display=swap" rel="stylesheet">
+
+    <style>
+        /* Extract from aura-access.css (v2.0) */
+        :root { --acc-font-scale: 1; --acc-line-height: normal; --acc-letter-spacing: normal; }
+        #app-viewport { font-size: calc(1rem * var(--acc-font-scale)); transition: all 0.2s ease-out; }
+        .acc-big-cursor { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 512 512'%3E%3Cpath fill='%23000' stroke='%23fff' stroke-width='20' d='M114.7 32l-.7 362.4 96.5-94.8 71 180.4 69.4-27.1-71-180.4 135.2-1.7L114.7 32z'/%3E%3C/svg%3E"), auto !important; }
+        .acc-big-cursor * { cursor: inherit !important; }
+        .acc-stop-animations * { animation: none !important; transition: none !important; }
+        .acc-grayscale { filter: grayscale(1) !important; }
+        .acc-invert { filter: invert(1) !important; }
+        .acc-high-contrast { background: #000 !important; color: #fff !important; }
+        .acc-high-contrast button { background: #ffff00 !important; color: #000 !important; border: 2px solid #000 !important; }
+        .acc-reading-line { position: fixed; left: 0; right: 0; height: 4px; background: #ef4444; z-index: 10000; pointer-events: none; box-shadow: 0 0 10px rgba(239,68,68,0.5); }
+        .acc-highlight-headings h1, .acc-highlight-headings h2 { border-left: 6px solid #4f46e5; padding-left: 10px; }
+        .skip-link { position: absolute; top: 0; left: 0; transform: translateY(-100%); background: #ce1126; color: white; padding: 12px 24px; z-index: 9999; transition: transform 0.3s; font-weight: 800; text-decoration: none; }
+        .skip-link:focus { transform: translateY(0); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body 
+    x-data="accessibilitySystem"
+    @click="announceElement($event)"
+    @mousemove.window="trackGuide($event)"
+    :style="'--acc-font-scale: ' + settings.fontScale"
+    :class="{ 'acc-big-cursor': settings.bigCursor, 'acc-stop-animations': settings.stopAnimations }"
+    class="bg-slate-50 text-slate-800 min-h-screen"
+>
+
+    <div 
+        id="app-viewport"
+        :class="{
+            'acc-grayscale': settings.grayscale,
+            'acc-invert': settings.invert,
+            'acc-high-contrast': settings.highContrast,
+            'acc-highlight-headings': settings.highlightHeadings
+        }"
+    >
+        <a href="#main" class="skip-link">Saltar al contenido</a>
+
+        <header class="bg-indigo-900 text-white py-24 px-8 text-center">
+            <h1 class="text-6xl font-black mb-6 tracking-tight">AuraAccess v2.0</h1>
+            <p class="text-xl opacity-80 max-w-2xl mx-auto">La suite de accesibilidad más completa para la web moderna. Desarrollada por ArcadigHub.</p>
+        </header>
+
+        <main id="main" class="max-w-4xl mx-auto py-20 px-8">
+            <h2 class="text-4xl font-bold mb-8">Novedades de Versión</h2>
+            <div class="grid md:grid-cols-2 gap-12">
+                <div class="p-8 bg-white rounded-3xl shadow-xl border border-slate-100">
+                    <h3 class="text-2xl font-bold mb-4">Inclusión Total</h3>
+                    <p class="text-slate-600 mb-6 leading-relaxed">Prueba las nuevas herramientas de enfoque como la guía de lectura y el resaltado de títulos para una navegación sin distracciones.</p>
+                    <button class="bg-indigo-600 text-white px-8 py-3 rounded-2xl font-black hover:scale-105 transition-transform">Acción de Prueba</button>
+                </div>
+                <div class="p-8 bg-white rounded-3xl shadow-xl border border-slate-100">
+                    <h3 class="text-2xl font-bold mb-4">Voz y Audio</h3>
+                    <p class="text-slate-600 mb-6 leading-relaxed">El asistente de voz ahora ofrece retroalimentación visual. Haz clic en "Voz" en el widget y luego en cualquier texto para probarlo.</p>
+                    <a href="#" class="text-indigo-600 font-extrabold underline flex items-center gap-2">Enlace de ejemplo <span class="material-icons-round">arrow_forward</span></a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Reading Guide -->
+    <div x-show="settings.readingGuide" x-cloak class="acc-reading-line" :style="'top: ' + guideY + 'px'"></div>
+
+    <!-- The Widget (v2.0 Compact) -->
+    <div x-data="{ open: false }" class="fixed bottom-6 right-6 z-[9999]">
+        <button @click="open = !open" class="w-16 h-16 bg-indigo-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-all">
+            <span class="material-icons-round text-4xl" x-show="!open">accessibility_new</span>
+            <span class="material-icons-round text-4xl" x-show="open" x-cloak>close</span>
+        </button>
+
+        <div x-show="open" x-cloak @click.away="open = false" class="absolute bottom-20 right-0 w-[380px] max-h-[80vh] overflow-y-auto bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl border p-8">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex flex-col">
+                    <h3 class="text-2xl font-black tracking-tight text-slate-800">AuraAccess <span class="text-indigo-600">2.0</span></h3>
+                    <span class="text-[9px] font-black uppercase tracking-[0.2em] text-indigo-500">Suite Premium by ArcadigHub</span>
+                </div>
+                <button @click="resetSettings()" class="text-[10px] font-black uppercase text-slate-400 hover:text-red-500 transition-colors bg-slate-50 px-3 py-1.5 rounded-full">Reset</button>
+            </div>
+
+            <div class="space-y-8">
+                <!-- Seccion: Vista -->
+                <section class="space-y-4">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 border-b pb-2">Vista</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button @click="updateSetting('highContrast', !settings.highContrast)" :class="settings.highContrast ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-50 text-slate-600'" class="p-4 rounded-2xl flex flex-col items-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-icons-round text-xl">contrast</span>
+                            <span class="text-[10px] font-bold uppercase">C. Alto</span>
+                        </button>
+                        <button @click="updateSetting('grayscale', !settings.grayscale)" :class="settings.grayscale ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-50 text-slate-600'" class="p-4 rounded-2xl flex flex-col items-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-icons-round text-xl">filter_b_and_w</span>
+                            <span class="text-[10px] font-bold uppercase">Escala Gris</span>
+                        </button>
+                        <button @click="updateSetting('bigCursor', !settings.bigCursor)" :class="settings.bigCursor ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-50 text-slate-600'" class="p-4 rounded-2xl flex flex-col items-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-icons-round text-xl">ads_click</span>
+                            <span class="text-[10px] font-bold uppercase">Cursor XL</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Seccion: Tipografía -->
+                <section class="space-y-4">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 border-b pb-2">Lectura</h4>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded-2xl">
+                             <span class="text-[11px] font-bold text-slate-600">Escala de Texto</span>
+                             <span class="text-xs font-black text-indigo-600" x-text="Math.round(settings.fontScale * 100) + '%'"></span>
+                        </div>
+                        <input type="range" min="0.8" max="1.5" step="0.1" x-model="settings.fontScale" @input="updateSetting('fontScale', settings.fontScale)" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    </div>
+                    <button @click="updateSetting('dyslexiaFont', !settings.dyslexiaFont)" :class="settings.dyslexiaFont ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-100 text-slate-600'" class="w-full p-4 rounded-2xl flex items-center justify-center gap-3 transition-all">
+                        <span class="material-icons-round">font_download</span>
+                        <span class="text-xs font-bold uppercase">Fuente Dislexia</span>
+                    </button>
+                </section>
+
+                <!-- Seccion: Herramientas -->
+                <section class="space-y-4">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 border-b pb-2">Herramientas Especiales</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button @click="updateSetting('readingGuide', !settings.readingGuide)" :class="settings.readingGuide ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-50 text-slate-600'" class="p-4 rounded-2xl flex flex-col items-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-icons-round text-xl">horizontal_rule</span>
+                            <span class="text-[10px] font-bold uppercase">Guía Lectura</span>
+                        </button>
+                        <button @click="updateSetting('spellEnabled', !settings.spellEnabled)" :class="settings.spellEnabled ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-50 text-slate-600'" class="p-4 rounded-2xl flex flex-col items-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-icons-round text-xl">record_voice_over</span>
+                            <span class="text-[10px] font-bold uppercase">Asistente Voz</span>
+                        </button>
+                        <button @click="updateSetting('highlightHeadings', !settings.highlightHeadings)" :class="settings.highlightHeadings ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-50 text-slate-600'" class="p-4 rounded-2xl flex flex-col items-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-icons-round text-xl">format_list_bulleted</span>
+                            <span class="text-[10px] font-bold uppercase">Títulos</span>
+                        </button>
+                        <button @click="updateSetting('stopAnimations', !settings.stopAnimations)" :class="settings.stopAnimations ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-50 text-slate-600'" class="p-4 rounded-2xl flex flex-col items-center gap-2 transition-all hover:scale-[1.02]">
+                            <span class="material-icons-round text-xl">motion_photos_off</span>
+                            <span class="text-[10px] font-bold uppercase">Animación</span>
+                        </button>
+                    </div>
+                </section>
+
+                <div class="bg-indigo-50 p-4 rounded-3xl mt-4">
+                    <p class="text-[10px] font-medium text-slate-500 leading-tight">
+                        <strong class="text-indigo-600">Tip:</strong> El Asistente de Voz lee cualquier elemento al hacer clic. Ideal para personas con visión reducida.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('accessibilitySystem', () => ({
+                settings: {
+                    fontScale: parseFloat(localStorage.getItem('acc-font-scale')) || 1,
+                    grayscale: localStorage.getItem('acc-grayscale') === 'true',
+                    invert: localStorage.getItem('acc-invert') === 'true',
+                    highContrast: localStorage.getItem('acc-high-contrast') === 'true',
+                    spellEnabled: localStorage.getItem('acc-spell-enabled') === 'true',
+                    bigCursor: localStorage.getItem('acc-big-cursor') === 'true',
+                    stopAnimations: localStorage.getItem('acc-stop-animations') === 'true',
+                    highlightHeadings: localStorage.getItem('acc-highlight-headings') === 'true',
+                    readingGuide: localStorage.getItem('acc-reading-guide') === 'true'
+                },
+                guideY: 0,
+                updateSetting(key, value) {
+                    this.settings[key] = value;
+                    localStorage.setItem('acc-' + key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`), value);
+                },
+                resetSettings() {
+                    location.reload(); // Quick reset for demo
+                    Object.keys(this.settings).forEach(key => localStorage.removeItem('acc-' + key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)));
+                },
+                announceElement(e) {
+                    if (!this.settings.spellEnabled) return;
+                    const el = e.target.closest('button, a, input, h1, h2, h3, label');
+                    if (!el) return;
+                    
+                    // Visual Ring
+                    el.style.outline = '4px solid #4f46e5';
+                    el.style.outlineOffset = '4px';
+
+                    // Smart Narration Logic
+                    let text = '';
+                    if (el.tagName === 'INPUT') {
+                        const label = el.id ? document.querySelector(`label[for="${el.id}"]`) : null;
+                        text = (label ? 'Campo: ' + label.innerText : '') + ' ' + (el.placeholder ? ' Sugerencia: ' + el.placeholder : '') + (el.value ? ' Valor actual: ' + el.value : '');
+                    } else {
+                        text = el.getAttribute('aria-label') || el.innerText || el.placeholder || el.title;
+                    }
+
+                    if (text && text.trim()) {
+                        window.speechSynthesis.cancel();
+                        const utterance = new SpeechSynthesisUtterance(text.trim());
+                        utterance.lang = 'es-ES';
+                        utterance.onend = () => el.style.outline = 'none';
+                        window.speechSynthesis.speak(utterance);
+                    } else {
+                        setTimeout(() => el.style.outline = 'none', 500);
+                    }
+                },
+                trackGuide(e) { if (this.settings.readingGuide) this.guideY = e.clientY; }
+            }));
+        });
+    </script>
+</body>
+</html>
